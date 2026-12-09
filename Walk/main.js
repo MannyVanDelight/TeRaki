@@ -245,7 +245,8 @@ async function loadApartment() {
         const models = await Promise.all(files.map(file => loader.loadAsync('./models/' + file)));
         models.forEach((gltf, i) => {
             gltf.userData = { background: i === 2 };
-            if (i === 2) gltf.scene.rotation.y = Math.PI;   // backdrop.glb faces the wrong way: turn the panorama 180°
+            // Backdrop heading: 180° to face the right way, plus 30° counterclockwise (seen from above)
+            if (i === 2) gltf.scene.rotation.y = THREE.MathUtils.degToRad(180 + 30);
             processModel(gltf, i === 0);
         });
         // The sidelight next to the entrance door is an empty opening in the model, so the
