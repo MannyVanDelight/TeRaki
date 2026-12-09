@@ -34,8 +34,15 @@ export function prepareMaterials(root, reflections, background = false) {
         const convert = source => {
             const surface = source.userData.surface || 'baked';
             if (background || surface === 'baked') {
-                return new THREE.MeshBasicMaterial({ map: source.map, color: source.color,
+                const basic = new THREE.MeshBasicMaterial({ map: source.map, color: source.color,
                     side: source.side, transparent: source.transparent, opacity: source.opacity });
+                // backdrop.glb (Glimmerfell Bake): the picture is in the emission slot, base colour is black
+                if (source.userData.gf_surface === 'backdrop') {
+                    basic.map = source.emissiveMap || source.map;
+                    basic.color.setScalar(source.userData.gf_strength || 1);
+                    basic.side = THREE.DoubleSide;
+                }
+                return basic;
             }
             if (surface === 'windowGlass') {
                 const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.075,
